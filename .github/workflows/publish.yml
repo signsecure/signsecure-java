@@ -1,0 +1,143 @@
+name: SDK CI and Maven Central
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Check the release or request approval to stage Java 1.0.1
+        required: true
+        type: choice
+        default: verify
+        options: [verify, stage]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_dispatch' && '66c416263023b435c96b98565344bbc9d3149727' || github.sha }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+          cache-jdk: false
+          cache-dependency-path: pom.xml
+      - name: Test and package the SDK, sources and Javadoc
+        run: mvn --batch-mode --no-transfer-progress verify
+
+  verify:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-java'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - &release-files
+        name: Verify the v1.0.1 tag, bundle and four OpenPGP signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/v1.0.1" --jq .sha)
+          test "$commit" = '66c416263023b435c96b98565344bbc9d3149727'
+          gh release download v1.0.1 -R "$GITHUB_REPOSITORY" --dir dist \
+            --pattern signsecure-java-1.0.1-central.zip \
+            --pattern signsecure-java-signing-key.asc
+          cd dist
+          sha256sum --check --strict <<'SUMS'
+          7c27dd64ecc56da464d048074ca00d0335c82217987d4ad444d29403606bb175  signsecure-java-1.0.1-central.zip
+          6b05ada9f7f699c9c91b04f5c139503a2248364c45791431c8f032164c91085c  signsecure-java-signing-key.asc
+          SUMS
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          gpg --batch --import signsecure-java-signing-key.asc
+          fingerprint=$(gpg --batch --with-colons --list-keys | awk -F: '$1 == "fpr" {print $10}')
+          test "$fingerprint" = '4657CBBF6879D073809864410B3533121F8318ED'
+          unzip -q signsecure-java-1.0.1-central.zip -d repo
+          cd repo/in/signsecure/signsecure-java/1.0.1
+          for file in signsecure-java-1.0.1{.jar,.pom,-sources.jar,-javadoc.jar}; do
+            gpg --batch --no-auto-key-retrieve --verify "$file.asc" "$file"
+            printf '%s  %s\n' "$(cat "$file.sha256")" "$file" | sha256sum --check --strict
+          done
+      - name: Check the Maven coordinates and SCM tag
+        shell: python
+        run: |
+          from xml.etree import ElementTree
+
+          pom = ElementTree.parse("dist/repo/in/signsecure/signsecure-java/1.0.1/signsecure-java-1.0.1.pom")
+          fields = ["groupId", "artifactId", "version", "scm/tag"]
+          actual = [pom.findtext("{*}" + key.replace("/", "/{*}")) for key in fields]
+          if actual != ["in.signsecure", "signsecure-java", "1.0.1", "v1.0.1"]:
+              raise SystemExit("Unexpected release coordinates")
+
+  stage:
+    needs: [test, verify]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'signsecure/signsecure-java' && inputs.operation == 'stage'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: maven-central
+    concurrency: maven-central-stage
+    permissions:
+      contents: read
+    steps:
+      - *release-files
+      - name: Upload once for validation and final review in Central Portal
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+        shell: python
+        run: |
+          import base64
+          import http.client
+          import json
+          import os
+          import time
+          import uuid
+          from pathlib import Path
+
+          user, token = os.environ["CENTRAL_USERNAME"], os.environ["CENTRAL_TOKEN"]
+          if not user or not token:
+              raise SystemExit("Missing Central Portal token pair")
+          auth = base64.b64encode(f"{user}:{token}".encode()).decode()
+          headers = {"Authorization": f"Bearer {auth}"}
+          bundle = Path("dist/signsecure-java-1.0.1-central.zip")
+          boundary = uuid.uuid4().hex
+          body = (
+              f'--{boundary}\r\nContent-Disposition: form-data; name="bundle"; filename="{bundle.name}"\r\n'
+              'Content-Type: application/octet-stream\r\n\r\n'
+          ).encode() + bundle.read_bytes() + f"\r\n--{boundary}--\r\n".encode()
+          client = http.client.HTTPSConnection("central.sonatype.com", timeout=60)
+          client.request(
+              "POST", "/api/v1/publisher/upload?name=signsecure-java-1.0.1&publishingType=USER_MANAGED",
+              body, {**headers, "Content-Type": f"multipart/form-data; boundary={boundary}"},
+          )
+          response = client.getresponse()
+          if response.status != 201:
+              raise SystemExit(f"Upload HTTP {response.status}. Check Central before retrying.")
+          deployment = uuid.UUID(response.read().decode().strip())
+          print(f"Central deployment {deployment}", flush=True)
+          for _ in range(24):
+              client = http.client.HTTPSConnection("central.sonatype.com", timeout=20)
+              client.request("POST", f"/api/v1/publisher/status?id={deployment}", headers=headers)
+              response = client.getresponse()
+              if response.status != 200:
+                  raise SystemExit(f"Status HTTP {response.status}. Inspect the existing deployment.")
+              state = json.load(response)["deploymentState"]
+              if state == "VALIDATED":
+                  print("Bundle validated. Review and publish in Central Portal.")
+                  break
+              if state not in ("PENDING", "VALIDATING"):
+                  raise SystemExit("Inspect the existing deployment in Central Portal.")
+              time.sleep(10)
+          else:
+              raise SystemExit("Validation still pending. Check Central before retrying.")
