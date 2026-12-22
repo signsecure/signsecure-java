@@ -109,7 +109,23 @@ jobs:
           if not user or not token:
               raise SystemExit("Missing Central Portal token pair")
           auth = base64.b64encode(f"{user}:{token}".encode()).decode()
-          headers = {"Authorization": f"Bearer {auth}"}
+          headers = {
+              "Authorization": f"Bearer {auth}",
+              "User-Agent": "SignSecure-Java-SDK-Publisher/1.0.1 (+https://github.com/signsecure/signsecure-java/issues)",
+              "Accept": "application/json, text/plain",
+          }
+
+          def reject(response, operation):
+              # Never include response bodies or raw request headers in CI logs.
+              kind = response.getheader("Content-Type", "").partition(";")[0]
+              if kind not in {"application/json", "application/problem+json", "text/html", "text/plain"}:
+                  kind = "other"
+              challenge = "present" if response.getheader("WWW-Authenticate") else "absent"
+              raise SystemExit(
+                  f"{operation} HTTP {response.status}, type {kind}, auth challenge {challenge}. "
+                  "Check the existing deployment in Central Portal before retrying."
+              )
+
           bundle = Path("dist/signsecure-java-1.0.1-central.zip")
           boundary = uuid.uuid4().hex
           body = (
@@ -123,7 +139,7 @@ jobs:
           )
           response = client.getresponse()
           if response.status != 201:
-              raise SystemExit(f"Upload HTTP {response.status}. Check Central before retrying.")
+              reject(response, "Upload")
           deployment = uuid.UUID(response.read().decode().strip())
           print(f"Central deployment {deployment}", flush=True)
           for _ in range(24):
@@ -131,7 +147,7 @@ jobs:
               client.request("POST", f"/api/v1/publisher/status?id={deployment}", headers=headers)
               response = client.getresponse()
               if response.status != 200:
-                  raise SystemExit(f"Status HTTP {response.status}. Inspect the existing deployment.")
+                  reject(response, "Status")
               state = json.load(response)["deploymentState"]
               if state == "VALIDATED":
                   print("Bundle validated. Review and publish in Central Portal.")
