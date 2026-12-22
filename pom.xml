@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>in.signsecure</groupId>
-    <artifactId>signsecure-java</artifactId>
-    <version>1.0.1</version>
+    <artifactId>sign-pad</artifactId>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
-    <name>SignSecure Java SDK</name>
-    <description>Official Java client SDK for the SignSecure e-signature REST API. Create and send envelopes for signing, manage recipients and form fields, work with templates, and track credits.</description>
+    <name>Sign-Pad Java SDK by SignSecure</name>
+    <description>Official Java SDK for Sign-Pad by SignSecure. Create and send envelopes for signing, manage recipients and form fields, work with templates, and track credits.</description>
     <url>https://github.com/signsecure/signsecure-java</url>
 
     <licenses>
@@ -39,10 +39,10 @@
         <connection>scm:git:https://github.com/signsecure/signsecure-java.git</connection>
         <developerConnection>scm:git:git@github.com:signsecure/signsecure-java.git</developerConnection>
         <url>https://github.com/signsecure/signsecure-java</url>
-        <tag>v1.0.1</tag>
+        <tag>v1.1.0</tag>
     </scm>
 
-    <!-- keywords: signsecure, e-signature, esignature, digital-signature, pdf, api-client, sdk, envelopes, aadhaar, dsc -->
+    <!-- keywords: sign-pad, signpad, signsecure, e-signature, esignature, digital-signature, pdf, api-client, sdk, envelopes, aadhaar, dsc -->
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

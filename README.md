@@ -1,4 +1,4 @@
-# SignSecure Java SDK for SignPad
+# Sign-Pad Java SDK by SignSecure
 
 This server-side client targets [REST API v1](https://docs.signpad.signsecure.in/docs/api-reference).
 The default base URL is `https://api.signpad.signsecure.in/api/v1`.
@@ -7,10 +7,10 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use Java 17+ and Maven. Download the [JAR](https://github.com/signsecure/signsecure-java/releases/download/v1.0.1/signsecure-java-1.0.1.jar) and [POM](https://github.com/signsecure/signsecure-java/releases/download/v1.0.1/signsecure-java-1.0.1.pom) to one directory, then run the following command there to install the SDK with its dependencies.
+Use Java 17+ and Maven. Download the [JAR](https://github.com/signsecure/signsecure-java/releases/download/v1.1.0/sign-pad-1.1.0.jar) and [POM](https://github.com/signsecure/signsecure-java/releases/download/v1.1.0/sign-pad-1.1.0.pom) to one directory, then run the following command there to install the SDK with its dependencies.
 
 ```bash
-mvn install:install-file "-Dfile=signsecure-java-1.0.1.jar" "-DpomFile=signsecure-java-1.0.1.pom"
+mvn install:install-file "-Dfile=sign-pad-1.1.0.jar" "-DpomFile=sign-pad-1.1.0.pom"
 ```
 
 Add this dependency to your application's `pom.xml`.
@@ -18,12 +18,12 @@ Add this dependency to your application's `pom.xml`.
 ```xml
 <dependency>
   <groupId>in.signsecure</groupId>
-  <artifactId>signsecure-java</artifactId>
-  <version>1.0.1</version>
+  <artifactId>sign-pad</artifactId>
+  <version>1.1.0</version>
 </dependency>
 ```
 
-When upgrading from v1.0.0, change the Maven group to `in.signsecure`. Keep your `com.signsecure` Java imports.
+Upgrading from `in.signsecure:signsecure-java`? Update the Maven dependency and keep the existing `com.signsecure` imports.
 
 ### Install from source
 
@@ -206,8 +206,8 @@ before trying again. Keep the API error's `requestId` for support.
 ## Versioning
 
 This SDK follows [Semantic Versioning](https://semver.org). The current version is exposed as
-`SignSecureClient.VERSION` (`1.0.1`) and is sent on every request as
-`User-Agent: signsecure-java/1.0.1`.
+`SignSecureClient.VERSION` (`1.1.0`) and is sent on every request as
+`User-Agent: signsecure-java/1.1.0`.
 
 - **MAJOR** — backwards-incompatible changes to the public API.
 - **MINOR** — backwards-compatible new functionality (e.g. new endpoints or models).
