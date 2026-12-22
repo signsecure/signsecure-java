@@ -21,5 +21,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+          cache: maven
+          cache-jdk: false
+          cache-dependency-path: pom.xml
       - name: Test and package the SDK, sources and Javadoc
         run: mvn --batch-mode --no-transfer-progress verify
