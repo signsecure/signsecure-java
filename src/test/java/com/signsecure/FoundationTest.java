@@ -28,7 +28,7 @@ class FoundationTest {
 
     @Test
     void versionConstantIs100() {
-        assertEquals("1.0.0", SignSecureClient.VERSION);
+        assertEquals("1.0.1", SignSecureClient.VERSION);
     }
 
     @Test
@@ -48,7 +48,7 @@ class FoundationTest {
         assertEquals("https://api.signpad.signsecure.in/api/v1", c.baseUrl());
         assertEquals(30, c.timeout().toSeconds());
         assertEquals(2, c.maxRetries());
-        assertEquals("signsecure-java/1.0.0", c.userAgent());
+        assertEquals("signsecure-java/1.0.1", c.userAgent());
     }
 
     @Test

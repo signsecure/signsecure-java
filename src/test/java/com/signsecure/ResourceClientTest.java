@@ -155,7 +155,7 @@ class ResourceClientTest {
         Recorded rec = requests.peek();
         assertEquals("/api/v1/health", rec.path());
         assertNull(rec.headers().get("Authorization"), "health.check must send no Authorization header");
-        assertEquals("signsecure-java/1.0.0", rec.headers().get("User-agent").get(0));
+        assertEquals("signsecure-java/1.0.1", rec.headers().get("User-agent").get(0));
     }
 
     @Test

@@ -7,21 +7,23 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use Java 17+ and Maven. Download the [JAR](https://github.com/signsecure/signsecure-java/releases/download/v1.0.0/signsecure-java-1.0.0.jar) and [POM](https://github.com/signsecure/signsecure-java/releases/download/v1.0.0/signsecure-java-1.0.0.pom) to one directory, then run the following command there to install the SDK with its dependencies.
+Use Java 17+ and Maven. Download the [JAR](https://github.com/signsecure/signsecure-java/releases/download/v1.0.1/signsecure-java-1.0.1.jar) and [POM](https://github.com/signsecure/signsecure-java/releases/download/v1.0.1/signsecure-java-1.0.1.pom) to one directory, then run the following command there to install the SDK with its dependencies.
 
 ```bash
-mvn install:install-file "-Dfile=signsecure-java-1.0.0.jar" "-DpomFile=signsecure-java-1.0.0.pom"
+mvn install:install-file "-Dfile=signsecure-java-1.0.1.jar" "-DpomFile=signsecure-java-1.0.1.pom"
 ```
 
 Add this dependency to your application's `pom.xml`.
 
 ```xml
 <dependency>
-  <groupId>com.signsecure</groupId>
+  <groupId>in.signsecure</groupId>
   <artifactId>signsecure-java</artifactId>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
 </dependency>
 ```
+
+When upgrading from v1.0.0, change the Maven group to `in.signsecure`. Keep your `com.signsecure` Java imports.
 
 ### Install from source
 
@@ -204,8 +206,8 @@ before trying again. Keep the API error's `requestId` for support.
 ## Versioning
 
 This SDK follows [Semantic Versioning](https://semver.org). The current version is exposed as
-`SignSecureClient.VERSION` (`1.0.0`) and is sent on every request as
-`User-Agent: signsecure-java/1.0.0`.
+`SignSecureClient.VERSION` (`1.0.1`) and is sent on every request as
+`User-Agent: signsecure-java/1.0.1`.
 
 - **MAJOR** — backwards-incompatible changes to the public API.
 - **MINOR** — backwards-compatible new functionality (e.g. new endpoints or models).

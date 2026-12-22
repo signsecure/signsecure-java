@@ -5,6 +5,13 @@ All notable changes to the SignSecure Java SDK are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-22
+
+### Changed
+
+- Use the Maven coordinates `in.signsecure:signsecure-java:1.0.1`. When upgrading from the GitHub release, change the dependency group from `com.signsecure` to `in.signsecure` and update the version. Java imports stay under `com.signsecure`.
+- Report version 1.0.1 in the client and User-Agent.
+
 ## [1.0.0] - 2026-12-22
 
 Initial public release.
@@ -62,4 +69,5 @@ Initial public release.
   `CreditTransaction`, `CreditBalance`, `CreditUsage`, `PresignedPostUpload`, `ApiErrorBody`, and
   the per-operation request/response records.
 
+[1.0.1]: https://github.com/signsecure/signsecure-java/releases/tag/v1.0.1
 [1.0.0]: https://github.com/signsecure/signsecure-java/releases/tag/v1.0.0
