@@ -7,13 +7,7 @@ Set `SIGNSECURE_API_KEY` in the server environment. Use a key issued for the sam
 
 ## Install
 
-Use Java 17+ and Maven. Download the [JAR](https://github.com/signsecure/signsecure-java/releases/download/v1.1.0/sign-pad-1.1.0.jar) and [POM](https://github.com/signsecure/signsecure-java/releases/download/v1.1.0/sign-pad-1.1.0.pom) to one directory, then run the following command there to install the SDK with its dependencies.
-
-```bash
-mvn install:install-file "-Dfile=sign-pad-1.1.0.jar" "-DpomFile=sign-pad-1.1.0.pom"
-```
-
-Add this dependency to your application's `pom.xml`.
+Use Java 17+ and Maven. Add the [Sign-Pad dependency from Maven Central](https://central.sonatype.com/artifact/in.signsecure/sign-pad/1.1.0) to your application’s `pom.xml`.
 
 ```xml
 <dependency>
