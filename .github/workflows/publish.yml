@@ -95,9 +95,11 @@ jobs:
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+          CENTRAL_EXPIRES_AT: ${{ vars.CENTRAL_EXPIRES_AT }}
         shell: python
         run: |
           import base64
+          import datetime
           import http.client
           import json
           import os
@@ -108,6 +110,13 @@ jobs:
           user, token = os.environ["CENTRAL_USERNAME"], os.environ["CENTRAL_TOKEN"]
           if not user or not token:
               raise SystemExit("Missing Central Portal token pair")
+          try:
+              expires = datetime.datetime.strptime(os.environ["CENTRAL_EXPIRES_AT"], "%Y-%m-%dT%H:%M:%SZ")
+          except (KeyError, ValueError):
+              raise SystemExit("Set the Central token expiration in UTC before staging")
+          remaining = expires - datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None)
+          if not datetime.timedelta(minutes=10) < remaining <= datetime.timedelta(days=90):
+              raise SystemExit("Central token expired or outside the approved 90-day window")
           auth = base64.b64encode(f"{user}:{token}".encode()).decode()
           headers = {
               "Authorization": f"Bearer {auth}",
